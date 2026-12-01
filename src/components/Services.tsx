@@ -20,7 +20,7 @@ export default function Services() {
           {SERVICOS.map((s, i) => (
             <div
               key={i}
-              className={`p-10 lg:p-14 flex flex-col fade-up`}
+              className={`p-10 md:p-8 lg:p-14 flex flex-col fade-up`}
               style={{ transitionDelay: `${i * 0.12}s` }}
             >
               <span className="font-serif text-5xl text-gold/30 leading-none select-none">

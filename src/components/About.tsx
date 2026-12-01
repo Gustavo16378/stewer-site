@@ -8,8 +8,8 @@ export default function About() {
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-28 items-center">
 
-          {/* Photo column */}
-          <div className="relative fade-up">
+          {/* Photo column — no tablet em pé a foto ocupava a tela inteira; ali fica num retrato centralizado */}
+          <div className="relative fade-up w-full max-w-[480px] mx-auto lg:max-w-none">
             <img
               data-revelar="foto"
               src={SOBRE.foto.src}
