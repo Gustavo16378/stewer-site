@@ -51,6 +51,8 @@ export default defineConfig({
       input: {
         site: 'index.html',
         admin: 'admin.html',
+        // a abertura sozinha, que o painel mostra em molduras de notebook, tablet e celular
+        previa: 'previa.html',
       },
       output: {
         // bibliotecas quase não mudam: separadas, o cache do visitante

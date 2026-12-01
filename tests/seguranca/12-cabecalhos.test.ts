@@ -56,6 +56,18 @@ describe('páginas (public/_headers)', () => {
     expect(h.get('content-security-policy')).toBeTruthy()
   })
 
+  it('a pré-visualização da abertura só entra em moldura do próprio site (o painel), nunca de outro', async () => {
+    const h = await cabecalhos('/previa')
+    expect(h.get('x-frame-options')).toBe('SAMEORIGIN')
+    const p = diretivas(h.get('content-security-policy') ?? '')
+    expect(p['frame-ancestors']).toEqual(["'self'"])
+    // o resto da política é a mesma do site
+    const site = diretivas((await cabecalhos('/')).get('content-security-policy') ?? '')
+    expect({ ...p, 'frame-ancestors': site['frame-ancestors'] }).toEqual(site)
+    expect(h.get('x-robots-tag')).toMatch(/noindex/)
+    expect(h.get('x-content-type-options')).toBe('nosniff')
+  })
+
   describe('Content-Security-Policy', () => {
     let csp: Record<string, string[]>
     beforeAll(async () => {

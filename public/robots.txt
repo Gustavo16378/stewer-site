@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /previa
 Disallow: /api/
 
 Sitemap: https://stewergabriel.com/sitemap.xml
