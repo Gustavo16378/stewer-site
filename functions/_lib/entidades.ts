@@ -55,8 +55,19 @@ const deBlocos = (tabela: string, nome: string, genero: 'o' | 'a', maxTitulo: nu
   },
 })
 
+/** colunas de "em qual aparelho a foto da abertura entra" (migration 0005) */
+export const COLUNAS_APARELHO = { notebook: 'no_notebook', tablet: 'no_tablet', celular: 'no_celular' } as const
+
+const abertura = deFotos('slides', 'foto da abertura')
+abertura.campos = {
+  ...abertura.campos,
+  no_notebook: { tipo: 'bool', rotulo: 'Aparece no notebook' },
+  no_tablet: { tipo: 'bool', rotulo: 'Aparece no tablet' },
+  no_celular: { tipo: 'bool', rotulo: 'Aparece no celular' },
+}
+
 export const ENTIDADES: Record<string, Entidade> = {
-  slides: deFotos('slides', 'foto da abertura'),
+  slides: abertura,
   numeros: {
     tabela: 'numeros',
     nome: 'número',
@@ -167,6 +178,8 @@ export function camposMudados(e: Entidade, antes: Record<string, unknown>, mudan
     const campo = e.campos[coluna]
     if (!campo || (antes[coluna] ?? null) === (valor ?? null)) continue
     if (coluna === 'visivel') rotulos.push(valor ? 'mostrou no site' : 'escondeu do site')
+    else if (coluna.startsWith('no_') && campo.tipo === 'bool')
+      rotulos.push(`${valor ? 'passou a aparecer' : 'deixou de aparecer'} no ${coluna.slice(3)}`)
     else rotulos.push(campo.rotulo)
   }
   return rotulos

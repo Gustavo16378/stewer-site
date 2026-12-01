@@ -3,7 +3,7 @@
  * componentes do front usam (o mesmo de src/content/site.ts).
  */
 import { CAMPO_POR_CHAVE } from '../../src/lib/textos'
-import { ENTIDADES, TABELAS_COM_FOTO } from './entidades'
+import { COLUNAS_APARELHO, ENTIDADES, TABELAS_COM_FOTO } from './entidades'
 import type { Env } from './tipos'
 
 type LinhaFoto = {
@@ -34,12 +34,20 @@ const COLUNAS_FOTO = `
   f.id AS foto_id, f.caminho AS foto_caminho, f.alt AS foto_alt,
   f.largura AS foto_largura, f.altura AS foto_altura`
 
+type Dispositivo = keyof typeof COLUNAS_APARELHO
+
+const COLUNAS_APARELHO_SQL = Object.values(COLUNAS_APARELHO)
+  .map((c) => `t.${c}`)
+  .join(', ')
+
 /** SELECT de uma lista: só o visível, na ordem do painel, com a foto já junto */
 function consulta(env: Env, tabela: string) {
   const comFoto = TABELAS_COM_FOTO.includes(tabela)
+  // só a abertura escolhe aparelho
+  const aparelhos = tabela === ENTIDADES.slides.tabela ? `${COLUNAS_APARELHO_SQL}, ` : ''
   return env.DB.prepare(
     comFoto
-      ? `SELECT t.foto_posicao, ${COLUNAS_FOTO} FROM ${tabela} t JOIN midias f ON f.id = t.foto_id
+      ? `SELECT ${aparelhos}t.foto_posicao, ${COLUNAS_FOTO} FROM ${tabela} t JOIN midias f ON f.id = t.foto_id
           WHERE t.visivel = 1 ORDER BY t.ordem, t.id`
       : `SELECT * FROM ${tabela} WHERE visivel = 1 ORDER BY ordem, id`,
   )
@@ -65,8 +73,12 @@ export async function conteudoPublico(env: Env) {
   const fotos = (r: D1Result) => (r.results as L[]).map((l) => foto(l, l.foto_posicao)!)
   const blocos = (r: D1Result) => (r.results as L[]).map((b) => ({ titulo: b.titulo as string, texto: b.texto as string }))
 
+  /** abertura: a foto diz em quais aparelhos entra (as três colunas viram uma lista) */
+  const aparelhosDe = (l: L) =>
+    (Object.entries(COLUNAS_APARELHO) as [Dispositivo, string][]).filter(([, c]) => l[c] !== 0).map(([d]) => d)
+
   return {
-    slides: fotos(slides),
+    slides: (slides.results as L[]).map((l) => ({ ...foto(l, l.foto_posicao)!, dispositivos: aparelhosDe(l) })),
     numeros: (numeros.results as L[]).map((n) => ({ valor: n.valor as string, legenda: n.legenda as string })),
     servicos: blocos(servicos),
     etapas: blocos(etapas),

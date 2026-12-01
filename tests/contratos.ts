@@ -19,11 +19,16 @@ export const Foto = z
   })
   .strict()
 
+/** foto da abertura: diz em quais aparelhos entra */
+export const FotoDaAbertura = Foto.extend({
+  dispositivos: z.array(z.enum(['notebook', 'tablet', 'celular'])),
+}).strict()
+
 const Bloco = z.object({ titulo: z.string().min(1), texto: z.string().min(1) }).strict()
 
 export const ConteudoPublico = z
   .object({
-    slides: z.array(Foto),
+    slides: z.array(FotoDaAbertura),
     numeros: z.array(z.object({ valor: z.string().min(1), legenda: z.string().min(1) }).strict()),
     servicos: z.array(Bloco),
     etapas: z.array(Bloco),
@@ -62,6 +67,9 @@ export const FotoAdmin = z
     foto_alt: z.string(),
   })
   .strict()
+
+const bit = z.union([z.literal(0), z.literal(1)])
+export const SlideAdmin = FotoAdmin.extend({ no_notebook: bit, no_tablet: bit, no_celular: bit }).strict()
 
 export const Midia = z.object({
   id: z.number().int().positive(),
