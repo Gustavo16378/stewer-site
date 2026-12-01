@@ -111,6 +111,25 @@ embaixo), toque na foto da lista e arraste a barra de **Enquadramento**.
 O painel diminui a foto antes de enviar. Uma foto de celular de 5 MB vira
 uma de uns 300 KB, sem perder qualidade na tela. Não precisa editar antes.
 
+### Abertura: escolher em qual aparelho cada foto aparece
+
+A mesma foto corta diferente em cada tela: no celular ela aparece em pé e
+inteira, no topo; no tablet e no notebook ela ocupa uma faixa do lado direito,
+da altura da tela. Por isso uma foto pode ficar ótima no celular e ruim no
+notebook.
+
+1. Em **Fotos da abertura**, toque numa foto.
+2. Em **Onde esta foto aparece** você vê a abertura com essa foto no
+   **notebook**, no **tablet** e no **celular**. Toque numa delas para ver
+   grande.
+3. Desmarque os aparelhos em que a foto não ficou boa e toque em
+   **Salvar**. **Usar nos três** marca tudo de novo.
+
+O botão **Ver nos aparelhos**, no topo da página, mostra a abertura como está
+no ar em cada aparelho, com as fotos de cada um se revezando. Se nenhuma foto
+estiver marcada para um aparelho, ele mostra todas, para a abertura nunca
+ficar vazia.
+
 **Vídeos** não sobem pelo painel: são grandes demais para o banco do site.
 Para trocar o vídeo do portfólio, mande para o Gustavo.
 

@@ -2,6 +2,29 @@
 
 Mudanças do site, no formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.3.0] · 2026-12-01
+
+### Adicionado
+
+- Painel: pré-visualização da abertura no notebook, no tablet e no celular, e
+  escolha de em quais aparelhos cada foto da abertura aparece (migração
+  `0005_abertura_por_aparelho`; tudo começa marcado nos três). O site mostra
+  em cada aparelho só as fotos marcadas para ele.
+- Página `/previa`, que o painel mostra nas molduras. Só ela aceita entrar em
+  iframe, e só do próprio site (`frame-ancestors 'self'`).
+
+### Corrigido
+
+- Tablet: o menu do topo não cabia entre 768 e 1023 px (quebrava "Quem é" e
+  "Agendar horário" em duas linhas e cortava o botão). Ali agora vale o menu
+  lateral, com o botão de agendar sempre à vista; o menu completo começa em
+  1024 px, com espaçamento ajustado até 1280 px.
+- Menu lateral no padrão do kit de navbar: painel fora da barra (portal),
+  trava de rolagem que não pula a página no iPhone, Esc fecha, link "Ir ao
+  conteúdo".
+- Tablet em pé: a foto de "Quem é" não ocupa mais a tela inteira, e os cards
+  de Serviços têm menos respiro lateral para o texto não espremer.
+
 ## [2.2.0] · 2026-11-08
 
 ### Mudado

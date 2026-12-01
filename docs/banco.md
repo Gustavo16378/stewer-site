@@ -30,6 +30,9 @@ erDiagram
     int id PK
     int foto_id FK
     text foto_posicao
+    int no_notebook
+    int no_tablet
+    int no_celular
     int visivel
     int ordem
     int versao

@@ -43,7 +43,7 @@ painel, sem ids, ordem nem versão.
 
 ```json
 {
-  "slides":   [{ "src": "/photos/Stewer1.jpg", "alt": "Stewer Gabriel", "largura": 1024, "altura": 1024, "posicao": "50% 0%" }],
+  "slides":   [{ "src": "/photos/Stewer1.jpg", "alt": "Stewer Gabriel", "largura": 1024, "altura": 1024, "posicao": "50% 0%", "dispositivos": ["notebook", "tablet", "celular"] }],
   "numeros":  [{ "valor": "+800", "legenda": "Clientes atendidos por ano" }],
   "servicos": [{ "titulo": "Corte", "texto": "Cada corte é…" }],
   "etapas":   [{ "titulo": "Análise de Visagismo", "texto": "…" }],
@@ -110,6 +110,7 @@ Campos de cada lista:
 | `topicos` | `titulo`, `texto`, `visivel` | 50 / 200 |
 | `numeros` | `valor`, `legenda`, `visivel` | 10 / 40 |
 | `slides`, `aulas`, `cortes` | `foto_id`, `foto_posicao` (`"50% 30%"`), `visivel` | foto precisa existir |
+| `slides` (só ela) | `no_notebook`, `no_tablet`, `no_celular` (0 ou 1; padrão 1) | em quais aparelhos a foto da abertura entra |
 
 No PUT, o painel manda também `versao` (a que tinha ao abrir). Se não bater
 com a do banco, 409 com o nome de quem salvou antes. Sem `versao` (o
