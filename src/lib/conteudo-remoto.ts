@@ -26,6 +26,7 @@ import {
   type Foto,
   type Numero,
 } from '../content/site'
+import { ehDispositivo } from './dispositivo'
 import { aplicarTextos } from './textos'
 
 export type Remoto = {
@@ -63,9 +64,16 @@ export function valido(d: unknown): d is Remoto {
 const fotoValida = (f: unknown): f is Foto =>
   !!f && typeof f === 'object' && typeof (f as Foto).src === 'string' && (f as Foto).src.length > 0
 
+/** só aceita os três aparelhos conhecidos; lista estranha vira "todos" */
+function limparDispositivos(f: Foto): Foto {
+  if (f.dispositivos === undefined) return f
+  const { dispositivos, ...resto } = f
+  return Array.isArray(dispositivos) ? { ...resto, dispositivos: dispositivos.filter(ehDispositivo) } : resto
+}
+
 export function aplicar(r: Remoto) {
   // a abertura precisa de pelo menos uma foto: lista vazia mantém a de reserva
-  const slides = r.slides.filter(fotoValida)
+  const slides = r.slides.filter(fotoValida).map(limparDispositivos)
   if (slides.length) trocar(SLIDES, slides)
 
   trocar(NUMEROS, r.numeros)

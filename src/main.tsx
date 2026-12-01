@@ -2,6 +2,7 @@ import './fontes'
 import './index.css'
 import { SLIDES } from './content/site'
 import { carregarConteudo } from './lib/conteudo-remoto'
+import { dispositivoDaLargura, fotosDoDispositivo } from './lib/dispositivo'
 import { abrirPreloader } from './preloader'
 
 /*
@@ -35,7 +36,8 @@ const montado = Promise.all([conteudo, site]).then(async ([, inicio]) => {
 fecharPreloader?.(montado)
 
 function baixarPrimeiraFoto() {
-  const foto = SLIDES[0]
+  // a primeira foto DESTE aparelho (cada foto da abertura escolhe onde aparece)
+  const foto = fotosDoDispositivo(SLIDES, dispositivoDaLargura(window.innerWidth))[0]
   if (!foto) return
   const img = new Image()
   img.fetchPriority = 'high'

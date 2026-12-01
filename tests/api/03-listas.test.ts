@@ -3,7 +3,7 @@
  * RF11, RF18, RF20, RNF05, RNF09).
  */
 import { beforeAll, describe, expect, it } from 'vitest'
-import { BlocoAdmin, FotoAdmin, NumeroAdmin } from '../contratos'
+import { BlocoAdmin, FotoAdmin, NumeroAdmin, SlideAdmin } from '../contratos'
 import { Cliente, banco, logado, ultimaAuditoria } from './cliente'
 
 let painel: Cliente
@@ -21,7 +21,7 @@ describe('RNF10 · listas no contrato do painel', () => {
     ['etapas', BlocoAdmin],
     ['topicos', BlocoAdmin],
     ['numeros', NumeroAdmin],
-    ['slides', FotoAdmin],
+    ['slides', SlideAdmin],
     ['aulas', FotoAdmin],
     ['cortes', FotoAdmin],
   ] as const)('%s', async (lista, schema) => {
@@ -147,6 +147,28 @@ describe('RF20 · listas de foto', () => {
     expect((await conteudo()).slides[0].posicao).toBe('50% 30%')
     expect(ultimaAuditoria().detalhe).toBe('Enquadramento da foto')
     await painel.put(`/api/admin/slides/${item.id}`, { foto_posicao: item.foto_posicao })
+  })
+
+  it('foto da abertura escolhe os aparelhos: some só de onde foi desmarcada', async () => {
+    const item = (await painel.get('/api/admin/slides')).corpo.itens[0]
+    expect(item).toMatchObject({ no_notebook: 1, no_tablet: 1, no_celular: 1 })
+    expect((await conteudo()).slides[0].dispositivos).toEqual(['notebook', 'tablet', 'celular'])
+
+    const r = await painel.put(`/api/admin/slides/${item.id}`, { no_notebook: 0, no_tablet: 0, versao: item.versao })
+    expect(r.status).toBe(200)
+    expect(r.corpo.item).toMatchObject({ no_notebook: 0, no_tablet: 0, no_celular: 1 })
+    expect((await conteudo()).slides[0].dispositivos).toEqual(['celular'])
+    expect(ultimaAuditoria().detalhe).toMatch(/deixou de aparecer no notebook/)
+
+    await painel.put(`/api/admin/slides/${item.id}`, { no_notebook: 1, no_tablet: 1 })
+    expect((await conteudo()).slides[0].dispositivos).toEqual(['notebook', 'tablet', 'celular'])
+  })
+
+  it('foto nova na abertura entra nos três aparelhos', async () => {
+    const r = await painel.post('/api/admin/slides', { foto_id: 1 })
+    expect(r.status).toBe(201)
+    expect(r.corpo.item).toMatchObject({ no_notebook: 1, no_tablet: 1, no_celular: 1 })
+    await painel.del(`/api/admin/slides/${r.corpo.item.id}`)
   })
 
   it('a mesma foto pode estar em duas listas', async () => {

@@ -134,3 +134,18 @@ describe('RF18 · o que mudou, em português', () => {
     expect(esse(ENTIDADES.cortes)).toBe('Essa foto do portfólio')
   })
 })
+
+describe('abertura por aparelho', () => {
+  it('a abertura aceita os três aparelhos; as outras listas de foto não', () => {
+    const r = limpar(ENTIDADES.slides, { foto_id: 1, no_notebook: 0, no_tablet: '1', no_celular: true }, true)
+    expect(r).toMatchObject({ foto_id: 1, no_notebook: 0, no_tablet: 1, no_celular: 1 })
+    expect(limpar(ENTIDADES.cortes, { foto_id: 1, no_notebook: 0 }, true)).not.toHaveProperty('no_notebook')
+  })
+
+  it('a auditoria diz de qual aparelho a foto saiu ou entrou', () => {
+    expect(camposMudados(ENTIDADES.slides, { no_notebook: 1, no_celular: 0 }, { no_notebook: 0, no_celular: 1 })).toEqual([
+      'deixou de aparecer no notebook',
+      'passou a aparecer no celular',
+    ])
+  })
+})

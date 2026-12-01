@@ -9,6 +9,8 @@ export type CampoForm =
   | { nome: string; tipo: 'area'; rotulo: string; dica?: string; max: number; obrigatorio?: boolean }
   | { nome: string; tipo: 'foto'; rotulo: string; obrigatorio?: boolean; posicao?: string }
   | { nome: string; tipo: 'bool'; rotulo: string; dica?: string }
+  /** só na abertura: pré-visualização em notebook, tablet e celular + em quais aparelhos a foto entra */
+  | { nome: 'aparelhos'; tipo: 'aparelhos'; rotulo: string }
 
 export type Grupo = { titulo?: string; dica?: string; campos: CampoForm[]; lado?: boolean }
 
@@ -35,6 +37,8 @@ export type ConfigEntidade = {
   grupos: Grupo[]
   vazio: Record<string, unknown>
 }
+
+import { COLUNAS_APARELHO, ondeAparece } from './PreviaAbertura'
 
 const visivel: CampoForm = {
   nome: 'visivel',
@@ -114,15 +118,32 @@ function deBlocos(
   }
 }
 
-export const ENTIDADES: ConfigEntidade[] = [
-  deFotos(
+/**
+ * Abertura: além da foto, em quais aparelhos ela entra. A mesma foto corta
+ * diferente no celular (em pé, inteira) e no notebook (faixa da altura da tela).
+ */
+function deAbertura(): ConfigEntidade {
+  const base = deFotos(
     'slides',
     'Fotos da abertura',
-    'As fotos que se revezam no topo do site, ao lado do seu nome. A ordem aqui é a ordem em que aparecem.',
+    'As fotos que se revezam no topo do site, ao lado do seu nome. A ordem aqui é a ordem em que aparecem. Cada foto pode entrar só no notebook, no tablet, no celular ou nos três.',
     '#',
     '50% 0%',
     'Abertura do site',
-  ),
+  )
+  return {
+    ...base,
+    detalheItem: (r) => `${ondeAparece(r)} · toque para ver a pré-visualização e escolher os aparelhos`,
+    vazio: { ...base.vazio, ...Object.fromEntries(COLUNAS_APARELHO.map((c) => [c, 1])) },
+    grupos: [
+      ...base.grupos,
+      { campos: [{ nome: 'aparelhos', tipo: 'aparelhos', rotulo: 'Onde esta foto aparece' }] },
+    ],
+  }
+}
+
+export const ENTIDADES: ConfigEntidade[] = [
+  deAbertura(),
   {
     rota: 'numeros',
     titulo: 'Números',

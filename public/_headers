@@ -13,6 +13,16 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://tiles.openfreemap.org; connect-src 'self' https://basemaps.cartocdn.com https://tiles.openfreemap.org https://cloudflareinsights.com; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
+# Pré-visualização da abertura: só o painel, do próprio site, põe esta página
+# numa moldura (notebook, tablet, celular). Qualquer outro site continua barrado.
+/previa*
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://tiles.openfreemap.org; connect-src 'self' https://basemaps.cartocdn.com https://tiles.openfreemap.org https://cloudflareinsights.com; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
 /admin*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store

@@ -735,3 +735,64 @@ a { color: inherit; }
 
 /* reserva final do mapa (lib/mapa.ts), igual à do site */
 .mapa-osm { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.72) contrast(1.15); }
+
+/* ------------------------------------------------- abertura por aparelho */
+/* formulário da abertura: largo o bastante para as três molduras lado a lado */
+@media (min-width: 760px) {
+  .gaveta__painel--larga { width: min(760px, 96vw); }
+}
+
+.aparelhos { gap: 10px; }
+.aparelhos__vazio { margin: 4px 0 0; color: var(--areia); font-size: 13.5px; }
+.aparelhos__molduras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 6px;
+}
+.aparelhos__molduras--site { justify-content: center; gap: 22px; }
+.aparelhos__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+.aparelhos__alerta { color: var(--perigo); }
+
+.aparelho { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.aparelho figcaption { text-align: center; }
+.aparelho__tela { position: relative; }
+.aparelho__ampliar {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.aparelho__ampliar:focus-visible { outline-offset: 2px; }
+.aparelho__chave { align-items: center; gap: 8px; }
+.aparelho__chave input { margin: 0; }
+/* fora deste aparelho: a moldura apaga, para ver de longe onde a foto não entra */
+.aparelho--fora .moldura { opacity: .35; filter: grayscale(1); }
+.aparelho--fora .campo__rotulo { color: var(--areia); }
+
+.moldura {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  background: var(--carvao);
+  border: 1px solid var(--fio);
+  border-radius: 6px;
+  transition: opacity .25s, filter .25s;
+}
+.moldura iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.modal__caixa--previa { width: auto; }
+@media (min-width: 760px) {
+  .modal__caixa--previa { width: min(1240px, 96vw); }
+}
+.previa__palco { display: flex; justify-content: center; padding-bottom: 8px; }

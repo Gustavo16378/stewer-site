@@ -1,9 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Linhas from './Linhas'
 import { AGENDA_URL, HERO, SLIDES, type Foto } from '../content/site'
+import { fotosDoDispositivo } from '../lib/dispositivo'
+import { useDispositivo } from '../lib/use-dispositivo'
 
 // As fotos e os textos da abertura vêm do painel (aba "Fotos da abertura" e
 // "Textos do site"); o que está em content/site.ts é a reserva.
+//
+// Cada foto escolhe em quais aparelhos entra (celular, tablet, notebook): a
+// abertura mostra só as deste aparelho, e troca a lista se a tela mudar de
+// tamanho (tablet virando de lado).
 
 /**
  * Desempenho (RNF18): a primeira foto é a maior coisa da tela no celular
@@ -48,16 +54,26 @@ function Slide({
   )
 }
 
-export default function Hero() {
+/**
+ * `fotos` só é passado pela pré-visualização do painel (/previa), que mostra uma
+ * foto escolhida; no site a lista sai das fotos da abertura deste aparelho.
+ */
+export default function Hero({ fotos }: { fotos?: Foto[] } = {}) {
+  const dispositivo = useDispositivo()
+  const lista = useMemo(() => fotos ?? fotosDoDispositivo(SLIDES, dispositivo), [fotos, dispositivo])
+  const celular = dispositivo === 'celular'
   const [active, setActive] = useState(0)
   // as outras fotos esperam a primeira aparecer (ver Slide)
   const [primeiraPronta, setPrimeiraPronta] = useState(false)
 
+  // trocou de aparelho (e de lista): recomeça da primeira foto
+  useEffect(() => setActive(0), [lista])
+
   useEffect(() => {
-    if (SLIDES.length < 2 || !primeiraPronta) return
-    const id = setInterval(() => setActive(i => (i + 1) % SLIDES.length), 4500)
+    if (lista.length < 2 || !primeiraPronta) return
+    const id = setInterval(() => setActive(i => (i + 1) % lista.length), 4500)
     return () => clearInterval(id)
-  }, [primeiraPronta])
+  }, [primeiraPronta, lista])
 
   const slide = (foto: Foto, i: number) => (
     <Slide
@@ -75,7 +91,7 @@ export default function Hero() {
 
       {/* ━━━ MOBILE: foto no topo (em fluxo) ━━━ */}
       <div className="md:hidden relative w-full" style={{ aspectRatio: '3/4' }}>
-        {SLIDES.map(slide)}
+        {celular && lista.map(slide)}
 
         {/* Dissolve na base */}
         <div
@@ -88,8 +104,8 @@ export default function Hero() {
         />
 
         {/* Dots */}
-        <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10 ${SLIDES.length < 2 ? 'hidden' : ''}`}>
-          {SLIDES.map((_, i) => (
+        <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10 ${lista.length < 2 ? 'hidden' : ''}`}>
+          {lista.map((_, i) => (
             <button
               key={i}
               onClick={() => setActive(i)}
@@ -104,7 +120,7 @@ export default function Hero() {
 
       {/* ━━━ DESKTOP: foto absoluta no lado direito, sem borda ━━━ */}
       <div data-parallax="foto" className="hidden md:block absolute right-0 top-0 bottom-0 w-[54%]">
-        {SLIDES.map(slide)}
+        {!celular && lista.map(slide)}
 
         {/* Dissolve esquerda — principal */}
         <div
@@ -193,8 +209,8 @@ export default function Hero() {
             <span aria-hidden="true" className="text-sand text-[10px] tracking-ultra uppercase">Scroll</span>
           </div>
 
-          <div className={`flex gap-2 items-center ${SLIDES.length < 2 ? 'invisible' : ''}`}>
-            {SLIDES.map((_, i) => (
+          <div className={`flex gap-2 items-center ${lista.length < 2 ? 'invisible' : ''}`}>
+            {lista.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setActive(i)}

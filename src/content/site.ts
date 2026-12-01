@@ -10,6 +10,8 @@
  * componentes importam a mesma referência e leem o valor já atualizado.
  */
 
+import type { Dispositivo } from '../lib/dispositivo'
+
 export type Foto = {
   src: string
   alt: string
@@ -17,6 +19,8 @@ export type Foto = {
   altura: number
   /** object-position, por exemplo "50% 20%" */
   posicao?: string
+  /** só nas fotos da abertura: em quais aparelhos ela entra (sem a lista, em todos) */
+  dispositivos?: Dispositivo[]
 }
 
 export type Bloco = { titulo: string; texto: string }

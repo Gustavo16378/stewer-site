@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, type Midia, type Registro } from './api'
 import type { CampoForm, ConfigEntidade } from './config'
 import { SeletorFoto } from './Fotos'
+import { CampoAparelhos, COLUNAS_APARELHO, PreviaDoSite } from './PreviaAbertura'
 import { BotaoPerigoso, Carregando, useAvisar } from './ui'
 
 type Rascunho = Record<string, unknown>
@@ -16,12 +17,17 @@ export function PaginaLista({ cfg }: { cfg: ConfigEntidade }) {
   const [itens, setItens] = useState<Registro[] | null>(null)
   const [editando, setEditando] = useState<Rascunho | null>(null)
   const [escolhendo, setEscolhendo] = useState(false)
+  // abertura: as três molduras com o que está no ar; a versão recarrega depois de cada mudança
+  const [previa, setPrevia] = useState(false)
+  const [versaoPrevia, setVersaoPrevia] = useState(1)
+  const comAparelhos = cfg.grupos.some((g) => g.campos.some((c) => c.tipo === 'aparelhos'))
   const avisar = useAvisar()
 
   const carregar = useCallback(async () => {
     try {
       const { itens } = await api<{ itens: Registro[] }>(`/admin/${cfg.rota}`)
       setItens(itens)
+      setVersaoPrevia((v) => v + 1)
     } catch (e) {
       avisar((e as Error).message, 'erro')
     }
@@ -55,6 +61,7 @@ export function PaginaLista({ cfg }: { cfg: ConfigEntidade }) {
       const r = await api<{ item: Registro }>(`/admin/${cfg.rota}/${item.id}`, { method: 'PUT', json: { visivel } })
       // guarda a versão nova, senão a próxima edição acharia que alguém mexeu no meio
       setItens((l) => l?.map((i) => (i.id === item.id ? { ...i, ...r.item } : i)) ?? null)
+      setVersaoPrevia((v) => v + 1)
       avisar(visivel ? 'Agora aparece no site.' : 'Escondido do site.')
     } catch (e) {
       avisar((e as Error).message, 'erro')
@@ -96,6 +103,11 @@ export function PaginaLista({ cfg }: { cfg: ConfigEntidade }) {
           <p className="pagina__descricao">{cfg.descricao}</p>
         </div>
         <div className="pagina__acoes">
+          {comAparelhos && (
+            <button type="button" className="btn btn--secundario" onClick={() => setPrevia(true)}>
+              Ver nos aparelhos
+            </button>
+          )}
           <a className="btn btn--fantasma" href={`/${cfg.secao}`} target="_blank" rel="noopener">
             Ver no site ↗
           </a>
@@ -189,6 +201,8 @@ export function PaginaLista({ cfg }: { cfg: ConfigEntidade }) {
       )}
 
       {escolhendo && <SeletorFoto atual={null} aoFechar={() => setEscolhendo(false)} aoEscolher={adicionarFoto} />}
+
+      {previa && <PreviaDoSite versao={versaoPrevia} aoFechar={() => setPrevia(false)} />}
     </section>
   )
 }
@@ -233,10 +247,12 @@ function Formulario({
      */
     const corpo: Rascunho = {}
     const colunas = cfg.grupos.flatMap((g) =>
-      g.campos.flatMap((c) => (c.tipo === 'foto' && c.posicao ? [c.nome, c.posicao] : [c.nome])),
+      g.campos.flatMap((c) =>
+        c.tipo === 'foto' && c.posicao ? [c.nome, c.posicao] : c.tipo === 'aparelhos' ? COLUNAS_APARELHO : [c.nome],
+      ),
     )
     for (const coluna of colunas) {
-      const valor = dados[coluna] ?? (coluna.endsWith('_posicao') ? '50% 50%' : null)
+      const valor = dados[coluna] ?? (coluna.endsWith('_posicao') ? '50% 50%' : coluna.startsWith('no_') ? 1 : null)
       if (novo || valor !== (inicial[coluna] ?? null)) corpo[coluna] = valor
     }
     if (!novo) {
@@ -263,7 +279,11 @@ function Formulario({
   return (
     <div className="gaveta" role="dialog" aria-modal="true" aria-label={novo ? cfg.novo : `Editar ${cfg.singular}`}>
       <div className="gaveta__fundo" onClick={aoFechar} />
-      <form className="gaveta__painel" onSubmit={salvar} noValidate>
+      <form
+        className={`gaveta__painel ${cfg.grupos.some((g) => g.campos.some((c) => c.tipo === 'aparelhos')) ? 'gaveta__painel--larga' : ''}`}
+        onSubmit={salvar}
+        noValidate
+      >
         <header className="gaveta__topo">
           <h3>{novo ? cfg.novo : `Editar ${cfg.singular}`}</h3>
           <button type="button" className="btn btn--fantasma" onClick={aoFechar}>
@@ -359,6 +379,9 @@ function Campo({
   const dica = 'dica' in c && c.dica ? <span className="campo__dica">{c.dica}</span> : null
 
   switch (c.tipo) {
+    case 'aparelhos':
+      return <CampoAparelhos dados={dados} mudar={mudar} />
+
     case 'texto':
       return (
         <label className="campo" htmlFor={id}>
