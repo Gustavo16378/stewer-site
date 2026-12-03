@@ -150,4 +150,4 @@ docs/              requisitos, arquitetura, API, banco, testes, manual (e PDFs)
 
 ---
 
-Desenvolvido por [Gustavo Dev](https://gustavodev.dev).
+Desenvolvido por [GDEV TECH](https://gdevtech.com.br).
