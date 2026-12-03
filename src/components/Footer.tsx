@@ -133,12 +133,12 @@ export default function Footer() {
             <p className="text-sand text-[10px] tracking-ultra uppercase">
               Desenvolvido por{' '}
               <a
-                href="https://gustavodev.dev"
+                href="https://gdevtech.com.br"
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="hover:text-gold transition-colors duration-300"
               >
-                Gustavo Dev
+                GDEV TECH
               </a>
             </p>
           </div>
