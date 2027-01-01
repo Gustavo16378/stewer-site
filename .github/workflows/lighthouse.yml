@@ -41,7 +41,7 @@ jobs:
           for i in $(seq 90); do curl -sf http://127.0.0.1:8799/api/conteudo >/dev/null && exit 0; sleep 1; done
           exit 1
 
-      - uses: treosh/lighthouse-ci-action@v12
+      - uses: treosh/lighthouse-ci-action@v13
         with:
           configPath: tests/lighthouse/${{ matrix.tela }}.json
           uploadArtifacts: true
